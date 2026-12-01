@@ -1,4 +1,5 @@
 import prepareHandlebars from "../config/handlebars.mjs";
+import { prepareSettings, isShownToPlayers } from "../config/settings.mjs";
 import PartySidebar from "../sheets/PartySidebar.mjs";
 import {
   isInParty,
@@ -29,13 +30,18 @@ const registerPartyTab = () => {
   tabs.party = {
     tooltip: PartySidebar.tooltip,
     icon: PartySidebar.icon,
-    gmOnly: true
+    // A getter so the setting is read when the sidebar builds its tabs
+    // (after settings are loaded), not while this hook is running.
+    get gmOnly() {
+      return !isShownToPlayers();
+    }
   };
 
   for (const [name, descriptor] of trailing) tabs[name] = descriptor;
 }
 
 Hooks.once('init', () => {
+  prepareSettings();
   prepareHandlebars();
   registerPartyTab();
 });

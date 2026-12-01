@@ -24,6 +24,10 @@ Additional functionality for the sidebar tab includes:
 - Drag items from anywhere to a party member on the sidebar to add it to the party member's inventory
 - Add Corruption and Reward Points to party members through buttons at the top of the party member sidebar
 
+## Settings
+
+- **Show to players** (default: on): players also see the Party tab and every party member, but they can only act on the ones they own (rolls, damage, peril, action points). A player who owns none of them sees a notice above the list. When off, only the GM sees the tab. Changing it requires a reload.
+
 **Note**: This module is currently in a *prerelease* state; as such, expect bugs, and please report those that you find!
 
 ## How to install

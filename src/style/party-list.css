@@ -70,3 +70,11 @@
     }
   }
 }
+
+/* Members the player doesn't own: visible, but nothing to click */
+.party-sidebar .party-list__item--readonly {
+  .party-chip[data-action],
+  .party-meter__tracker-item {
+    cursor: default;
+  }
+}

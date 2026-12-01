@@ -19,7 +19,14 @@
           "corruption": "Successfully distributed Corruption"
         }
       },
-      "nomembers": "No actors are currently in the party."
+      "nomembers": "No actors are currently in the party.",
+      "nopermission": "You don't have permission over any actor in the party.",
+      "settings": {
+        "showToPlayers": {
+          "name": "Show to players",
+          "hint": "When enabled, players can see the Party tab and every party member, but can only act on the members they own. When disabled, only the GM sees the tab. Requires a reload."
+        }
+      }
     }
   }
 }

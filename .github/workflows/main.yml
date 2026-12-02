@@ -1,14 +1,31 @@
 name: Release Creation
 
-on: 
+on:
+  # Normal flow: publish a release in GitHub and the assets are attached to it.
   release:
     types: [published]
+
+  # Safety net: build and attach the assets for a release that already exists
+  # (e.g. when the release event did not trigger a run).
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to build and attach the files to (e.g. v1.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write # needed to upload the release assets
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
     - uses: actions/checkout@v4
+      with:
+        ref: ${{ env.TAG }}
 
     - uses: actions/setup-node@v4
       with:
@@ -19,7 +36,7 @@ jobs:
     # get part of the tag after the `v`
     - name: Extract tag version number
       id: get_version
-      uses: battila7/get-version-action@v2
+      run: echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
 
     # Substitute the Manifest and Download URLs in the module.json
     - name: Substitute Manifest and Download Links For Versioned Ones
@@ -28,25 +45,26 @@ jobs:
       with:
         files: 'module.json'
       env:
-        version: ${{steps.get_version.outputs.version-without-v}}
-        url: https://github.com/${{github.repository}}
-        manifest: https://github.com/${{github.repository}}/releases/latest/download/module.json
-        download: https://github.com/${{github.repository}}/releases/download/${{github.event.release.tag_name}}/module.zip
+        version: ${{ steps.get_version.outputs.version }}
+        url: https://github.com/${{ github.repository }}
+        manifest: https://github.com/${{ github.repository }}/releases/latest/download/module.json
+        download: https://github.com/${{ github.repository }}/releases/download/${{ env.TAG }}/module.zip
 
     # Create a zip file with all files required by the module to add to the release
-    - run: zip -r ./module.zip module.json dist/ lang/ 
+    - run: zip -r ./module.zip module.json dist/ lang/
 
-    # Create a release for this specific version
+    # Attach the files to the existing release for this tag
     - name: Update Release with Files
       id: create_version_release
       uses: ncipollo/release-action@v1
       with:
         allowUpdates: true # Set this to false if you want to prevent updating existing releases
-        name: ${{ github.event.release.name }}
-        draft: ${{ github.event.release.unpublished }}
-        prerelease: ${{ github.event.release.prerelease }}
+        # The release already exists: keep its title, notes and status as they are
+        omitNameDuringUpdate: true
+        omitBodyDuringUpdate: true
+        omitDraftDuringUpdate: true
+        omitPrereleaseDuringUpdate: true
         token: ${{ secrets.GITHUB_TOKEN }}
         artifacts: './module.json, ./module.zip'
-        tag: ${{ github.event.release.tag_name }}
+        tag: ${{ env.TAG }}
         commit: 'main'
-        body: ${{ github.event.release.body }}

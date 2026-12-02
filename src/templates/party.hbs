@@ -13,8 +13,7 @@
   <p class="empty party-notice">
     {{localize 'ZWEI.partytab.nopermission'}}
   </p>
-  {{/if}}
-  {{#if party.length}}
+  {{else if party.length}}
   <ul class="party-list">
     {{#each party}}
     <li class="party-list__item{{#unless canAct}} party-list__item--readonly{{/unless}}" data-entry-id="{{id}}">

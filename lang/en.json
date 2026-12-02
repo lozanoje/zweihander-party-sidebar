@@ -24,7 +24,7 @@
       "settings": {
         "showToPlayers": {
           "name": "Show to players",
-          "hint": "When enabled, players can see the Party tab and every party member, but can only act on the members they own. When disabled, only the GM sees the tab. Requires a reload."
+          "hint": "When enabled, players can see the Party tab. If they own any party member they see the whole party but can only act on their own; if they own none, they only see a notice. When disabled, only the GM sees the tab. Requires a reload."
         }
       }
     }

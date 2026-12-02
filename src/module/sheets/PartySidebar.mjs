@@ -132,9 +132,10 @@ export default class PartySidebar extends HandlebarsApplicationMixin(AbstractSid
     const context = await super._prepareContext(options);
     context.isGM = game.user.isGM;
     const members = this.partyMembers.map(actor => ({ actor, canAct: canAccessActor(actor) }));
-    // Show the whole party, but warn a player who can't act on any of it
+    // A player who owns none of the party members sees no stats at all, only a notice.
+    // Otherwise they see the whole party and can act on the members they own.
     context.noPermission = !game.user.isGM && members.length > 0 && !members.some(m => m.canAct);
-    context.party = members.map(({ actor, canAct }) => ({
+    context.party = (context.noPermission ? [] : members).map(({ actor, canAct }) => ({
       id: actor.id,
       name: actor.name,
       img: actor.img,

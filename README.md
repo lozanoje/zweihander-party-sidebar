@@ -26,7 +26,7 @@ Additional functionality for the sidebar tab includes:
 
 ## Settings
 
-- **Show to players** (default: on): players also see the Party tab and every party member, but they can only act on the ones they own (rolls, damage, peril, action points). A player who owns none of them sees a notice above the list. When off, only the GM sees the tab. Changing it requires a reload.
+- **Show to players** (default: on): players also see the Party tab and every party member, but they can only act on the ones they own (rolls, damage, peril, action points). A player who owns none of them sees no stats at all, only a notice. When off, only the GM sees the tab. Changing it requires a reload.
 
 **Note**: This module is currently in a *prerelease* state; as such, expect bugs, and please report those that you find!
 

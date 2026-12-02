@@ -20,11 +20,11 @@
         }
       },
       "nomembers": "No hay ningún actor en el grupo.",
-      "nopermission": "No se tiene permisos sobre ningún actor del grupo",
+      "nopermission": "No se tienen permisos sobre ningún actor del grupo",
       "settings": {
         "showToPlayers": {
           "name": "Mostrar a los jugadores",
-          "hint": "Si está activado, los jugadores ven la pestaña de grupo y a todos sus miembros, pero solo pueden actuar sobre los que son suyos. Si está desactivado, solo la ve el GM. Requiere recargar."
+          "hint": "Si está activado, los jugadores ven la pestaña de grupo. Si poseen algún miembro, ven a todo el grupo pero solo pueden actuar sobre los suyos; si no poseen ninguno, solo ven un aviso. Si está desactivado, solo la ve el GM. Requiere recargar."
         }
       }
     }

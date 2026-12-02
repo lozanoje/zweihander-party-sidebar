@@ -1,5 +1,5 @@
 import { templatePath, partialPath } from "../config/constants.mjs";
-import { isInParty, removeFromParty } from '../helpers/party-membership.mjs';
+import { isInParty, removeFromParty, canAccessActor } from '../helpers/party-membership.mjs';
 import DistributeRP from './DistributeRP.mjs';
 import DistributeCorruption from './DistributeCorruption.mjs';
 
@@ -24,10 +24,21 @@ const asSheetEvent = (target) => ({
   stopImmediatePropagation: () => {}
 });
 
-/** @returns {Actor|undefined} The party member the clicked element belongs to. */
-const memberFromElement = (element) => {
+/** @returns {Actor|undefined} The party member the clicked element belongs to, whoever owns it. */
+const anyMemberFromElement = (element) => {
   const entryId = element?.closest('[data-entry-id]')?.dataset.entryId;
   return game.actors.get(entryId);
+};
+
+/**
+ * Like {@link anyMemberFromElement}, but only for members the current user may act on
+ * (roll, change damage/peril/actions). Everyone sees the whole party; players can
+ * only act on the members they own.
+ * @returns {Actor|undefined}
+ */
+const memberFromElement = (element) => {
+  const actor = anyMemberFromElement(element);
+  return canAccessActor(actor) ? actor : undefined;
 };
 
 export default class PartySidebar extends HandlebarsApplicationMixin(AbstractSidebarTab) {
@@ -120,10 +131,15 @@ export default class PartySidebar extends HandlebarsApplicationMixin(AbstractSid
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     context.isGM = game.user.isGM;
-    context.party = this.partyMembers.map(actor => ({
+    const members = this.partyMembers.map(actor => ({ actor, canAct: canAccessActor(actor) }));
+    // A player who owns none of the party members sees no stats at all, only a notice.
+    // Otherwise they see the whole party and can act on the members they own.
+    context.noPermission = !game.user.isGM && members.length > 0 && !members.some(m => m.canAct);
+    context.party = (context.noPermission ? [] : members).map(({ actor, canAct }) => ({
       id: actor.id,
       name: actor.name,
       img: actor.img,
+      canAct,
       system: actor.system,
       actions: PartySidebar.#actionsContext(actor)
     }));
@@ -133,7 +149,8 @@ export default class PartySidebar extends HandlebarsApplicationMixin(AbstractSid
   /** @override */
   async _onFirstRender(context, options) {
     await super._onFirstRender(context, options);
-    this._createContextMenu(
+    // The only entry ("Remove from Party") is GM-only
+    if (game.user.isGM) this._createContextMenu(
       this._getEntryContextOptions.bind(this),
       ".party-list__item"
     );
@@ -293,7 +310,8 @@ export default class PartySidebar extends HandlebarsApplicationMixin(AbstractSid
 
   /** @this {PartySidebar} */
   static #onOpenPartyMemberSheet(_event, target) {
-    memberFromElement(target)?.sheet?.render({ force: true });
+    // Opening a sheet is not acting on the member: Foundry applies its own view permissions
+    anyMemberFromElement(target)?.sheet?.render({ force: true });
   }
 
   /** @this {PartySidebar} */
